@@ -3,6 +3,10 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env';
+import { apiRouter } from './api/routes';
+import { notFound } from './api/middlewares/notFound';
+import { errorHandler } from './api/middlewares/errorHandler';
+
 
 export function createApp() {
   const app = express();
@@ -12,9 +16,13 @@ export function createApp() {
   app.use(express.json({ limit: '2mb' })); // large recipient lists
   app.use(cookieParser());
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', uptime: process.uptime() });
-  });
+  app.use('/api', apiRouter);
+  app.use(notFound);
+  app.use(errorHandler);
+
+//   app.get('/api/health', (_req, res) => {
+//     res.json({ status: 'ok', uptime: process.uptime() });
+//   });
 
   return app;
 }
