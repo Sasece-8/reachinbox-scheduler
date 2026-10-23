@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EmailStatus {
+  scheduled
+  processing
+  sent
+  failed
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  googleId  String   @unique @map("google_id")
+  email     String   @unique
+  name      String
+  avatarUrl String?  @map("avatar_url")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  batches EmailBatch[]
+  emails  Email[]
+
+  @@map("users")
+}
+
+model Sender {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  smtpHost  String   @map("smtp_host")
+  smtpPort  Int      @map("smtp_port")
+  smtpUser  String   @map("smtp_user")
+  smtpPass  String   @map("smtp_pass")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  emails Email[]
+
+  @@map("senders")
+}
+
+model EmailBatch {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  subject        String
+  body           String
+  startTime      DateTime @map("start_time") @db.Timestamptz(6)
+  delayBetweenMs Int      @map("delay_between_ms")
+  hourlyLimit    Int      @map("hourly_limit")
+  totalCount     Int      @map("total_count")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emails Email[]
+
+  @@index([userId, createdAt])
+  @@map("email_batches")
+}
+
+model Email {
+  id            String      @id @default(uuid()) @db.Uuid // also the BullMQ jobId
+  batchId       String      @map("batch_id") @db.Uuid
+  userId        String      @map("user_id") @db.Uuid
+  senderId      String      @map("sender_id") @db.Uuid
+  recipient     String
+  scheduledAt   DateTime    @map("scheduled_at") @db.Timestamptz(6)
+  sentAt        DateTime?   @map("sent_at") @db.Timestamptz(6)
+  status        EmailStatus @default(scheduled)
+  attempts      Int         @default(0)
+  lockedAt      DateTime?   @map("locked_at") @db.Timestamptz(6)
+  failureReason String?     @map("failure_reason")
+  messageId     String?     @map("message_id")
+  previewUrl    String?     @map("preview_url")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  batch  EmailBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sender Sender     @relation(fields: [senderId], references: [id])
+
+  @@unique([batchId, recipient])
+  @@index([userId, status, scheduledAt])
+  @@index([status, scheduledAt])
+  @@map("emails")
+}
