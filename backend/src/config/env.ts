@@ -19,6 +19,8 @@ const envSchema = z.object({
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).default(5),
   MIN_DELAY_BETWEEN_EMAILS_MS: z.coerce.number().int().min(0).default(2000),
   MAX_EMAILS_PER_HOUR_PER_SENDER: z.coerce.number().int().min(1).default(200),
+  // length of one rate-limit window, default-1hr
+  RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(3_600_000),
 });
 
 const parsed = envSchema.safeParse(process.env);
