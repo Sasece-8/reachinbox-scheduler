@@ -3,12 +3,15 @@ import { env } from './config/env';
 import { logger } from './lib/logger';
 import { prisma } from './db/client';
 import { redis } from './lib/redis';
-import {checkDependencies} from './services/health.service';
+import { checkDependencies } from './services/health.service';
 
 async function main() {
   const checks = await checkDependencies();
-  if(!checks.database || !checks.redis) {
-    logger.fatal({ checks }, 'Required dependencies are unavailable. Is `docker compose up -d` running?');
+  if (!checks.database || !checks.redis) {
+    logger.fatal(
+      { checks },
+      'Required dependencies are unavailable. Is `docker compose up -d` running?',
+    );
     process.exit(1);
   }
 

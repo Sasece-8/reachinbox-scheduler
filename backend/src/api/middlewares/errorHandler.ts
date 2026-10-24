@@ -6,7 +6,9 @@ import { logger } from '../../lib/logger';
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodError) {
     const message = err.issues
-      .map((issue) => (issue.path.length ? `${issue.path.join('.')}: ${issue.message}` : issue.message))
+      .map((issue) =>
+        issue.path.length ? `${issue.path.join('.')}: ${issue.message}` : issue.message,
+      )
       .join('; ');
     res.status(400).json({ error: 'VALIDATION_ERROR', message });
     return;
