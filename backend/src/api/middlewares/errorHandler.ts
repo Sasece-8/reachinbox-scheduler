@@ -3,6 +3,8 @@ import { ZodError } from 'zod';
 import { AppError } from '../../lib/errors';
 import { logger } from '../../lib/logger';
 
+const MAX_REPORTED_ISSUES = 5;
+
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof ZodError) {
     const message = err.issues
@@ -16,6 +18,16 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
 
   if (err instanceof AppError) {
     res.status(err.statusCode).json({ error: err.code, message: err.message });
+    return;
+  }
+
+  if (err instanceof ZodError) {
+    const shown = err.issues
+      .slice(0, MAX_REPORTED_ISSUES)
+      .map((issue) => (issue.path.length ? `${issue.path.join('.')}: ${issue.message}` : issue.message));
+    const extra = err.issues.length - shown.length;
+    const message = extra > 0 ? `${shown.join('; ')} (+${extra} more)` : shown.join('; ');
+    res.status(400).json({ error: 'VALIDATION_ERROR', message });
     return;
   }
 

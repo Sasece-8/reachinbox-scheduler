@@ -1,7 +1,7 @@
-import type { RequestHandler } from 'express';
 import { SESSION_COOKIE_NAME } from '../../config/constants';
 import { UnauthorizedError } from '../../lib/errors';
 import { verifySession } from '../../lib/jwt';
+import type { Request, RequestHandler } from 'express';
 
 export const authenticate: RequestHandler = (req, _res, next) => {
   const token: unknown = req.cookies?.[SESSION_COOKIE_NAME];
@@ -14,3 +14,8 @@ export const authenticate: RequestHandler = (req, _res, next) => {
   req.user = { id: userId, email };
   next();
 };
+
+export function requireUserId(req: Request): string {
+  if (!req.user) throw new UnauthorizedError();
+  return req.user.id;
+}

@@ -7,7 +7,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       FRONTEND_URL: 'http://localhost:5173',
-      DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
+      DATABASE_URL: 'postgresql://admin:password@localhost:5432/scheduler',
       REDIS_URL: 'redis://localhost:6379',
       JWT_SECRET: 'test-secret-test-secret-test-secret-1234',
       GOOGLE_CLIENT_ID: 'test-client-id',

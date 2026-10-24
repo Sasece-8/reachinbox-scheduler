@@ -4,6 +4,7 @@ import { logger } from './lib/logger';
 import { prisma } from './db/client';
 import { redis } from './lib/redis';
 import { checkDependencies } from './services/health.service';
+import { closeEmailQueue } from './queue/queue';
 
 async function main() {
   const checks = await checkDependencies();
@@ -30,9 +31,10 @@ async function main() {
     forceExit.unref();
 
     server.close(async () => {
-      await Promise.allSettled([prisma.$disconnect(), redis.quit()]);
+      await Promise.allSettled([prisma.$disconnect(), closeEmailQueue(), redis.quit()]);
       process.exit(0);
     });
+    
   };
 
   process.on('SIGINT', () => shutdown('SIGINT'));

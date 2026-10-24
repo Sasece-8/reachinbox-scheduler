@@ -1,0 +1,31 @@
+@baseUrl = http://localhost:4000/api
+# 1. Log in via the browser at {{baseUrl}}/auth/google
+# 2. DevTools > Application > Cookies: copy the value of rb_session
+# Never commit a real cookie value; it is a login credential.
+@session = PASTE_COOKIE_VALUE_HERE
+
+### Current user
+GET {{baseUrl}}/auth/me
+Cookie: rb_session={{session}}
+
+### Schedule a batch (change startTime to a future time)
+POST {{baseUrl}}/emails/schedule
+Content-Type: application/json
+Cookie: rb_session={{session}}
+
+{
+  "subject": "Quick intro",
+  "body": "Hi there, ...",
+  "emails": ["a@example.com", "b@example.com"],
+  "startTime": "2026-10-25T10:00:00Z",
+  "delayBetweenMs": 2000,
+  "hourlyLimit": 50
+}
+
+### Scheduled emails (page 1)
+GET {{baseUrl}}/emails/scheduled?page=1&limit=20
+Cookie: rb_session={{session}}
+
+### Sent emails
+GET {{baseUrl}}/emails/sent?page=1&limit=20
+Cookie: rb_session={{session}}
