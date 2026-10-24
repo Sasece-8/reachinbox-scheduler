@@ -4,6 +4,7 @@ export interface EmailDto {
   id: string;
   recipient: string;
   subject: string;
+  preview: string;
   senderEmail: string;
   status: EmailStatus;
   scheduledAt: string; 

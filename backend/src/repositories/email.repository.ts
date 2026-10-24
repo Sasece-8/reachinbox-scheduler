@@ -4,7 +4,7 @@ import { prisma } from '../db/client';
 import { chunk } from '../lib/chunk';
 
 const listInclude = {
-  batch: { select: { subject: true } },
+  batch: { select: { subject: true, body: true } }, 
   sender: { select: { email: true } },
 } satisfies Prisma.EmailInclude;
 
@@ -16,6 +16,7 @@ interface ListParams {
   orderBy: Prisma.EmailOrderByWithRelationInput;
   page: number;
   limit: number;
+  search?: string;
 }
 
 const sendInclude = {
@@ -47,8 +48,17 @@ export const emailRepository = {
     });
   },
 
-  async listByStatuses({ userId, statuses, orderBy, page, limit }: ListParams) {
-    const where: Prisma.EmailWhereInput = { userId, status: { in: statuses } };
+   async listByStatuses({ userId, statuses, orderBy, page, limit, search }: ListParams) {
+    const searchFilter: Prisma.EmailWhereInput = search
+      ? {
+          OR: [
+            { recipient: { contains: search, mode: 'insensitive' } },
+            { batch: { subject: { contains: search, mode: 'insensitive' } } },
+          ],
+        }
+      : {};
+    const where: Prisma.EmailWhereInput = { userId, status: { in: statuses }, ...searchFilter };
+
     const [total, rows] = await prisma.$transaction([
       prisma.email.count({ where }),
       prisma.email.findMany({
