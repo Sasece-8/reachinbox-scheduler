@@ -8,7 +8,7 @@ and full restart persistence.
 ## Live Demo & Video
 
 - **Live link:** Not deployed (runs locally with Docker, see [How to Run](#how-to-run))
-- **Demo video (max 5 min):** `<paste public video link>`
+- **Demo Video:** [Watch Walkthrough on Google Drive (Under 5 mins)](https://drive.google.com/file/d/19ccUnzoBSHblUtZxX0DMavmGHWAx0xQg/view?usp=sharing)
 
 ---
 
